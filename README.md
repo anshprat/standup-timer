@@ -1,6 +1,6 @@
-# Standup Timer Chrome Extension
+# Standup Timer Browser Extension
 
-A Chrome extension that displays an embedded standup timer directly on web pages (initially configured for Linear). Perfect for team standups where you're sharing your screen on Google Meet.
+A Chrome and Firefox extension that displays an embedded standup timer directly on web pages (initially configured for Linear). Perfect for team standups where you're sharing your screen on Google Meet.
 
 ## Features
 
@@ -23,11 +23,31 @@ A Chrome extension that displays an embedded standup timer directly on web pages
 
 ## Installation
 
-1. Clone or download this repository
-2. Open Chrome and navigate to `chrome://extensions/`
-3. Enable "Developer mode" (toggle in top right)
-4. Click "Load unpacked"
-5. Select the `standup-timer` directory
+The extension is in `packages/chrome-extension`. It is written in TypeScript, so build it before you load it. The build needs Node.js 18 or later, pnpm, `jq` and `zip`.
+
+1. Clone this repository.
+2. Run `packages/chrome-extension/package.sh`. It installs the dependencies, builds the extension into `packages/chrome-extension/dist/` and makes the Chrome and Firefox zips.
+3. Open `chrome://extensions/` and turn on Developer mode.
+4. Click **Load unpacked** and select `packages/chrome-extension/dist`.
+
+## Firefox
+
+Firefox 140 or later is necessary. Firefox uses the same code as Chrome, with a different manifest. Load the Firefox build, not `dist/`.
+
+1. Run `packages/chrome-extension/package.sh firefox`. This writes the Firefox build to `packages/chrome-extension/build/firefox/`.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on** and select `packages/chrome-extension/build/firefox/manifest.json`.
+
+Firefox removes a temporary add-on when it closes. To keep the add-on installed, sign it on addons.mozilla.org (AMO) as unlisted. Run this command in `packages/chrome-extension`:
+
+```bash
+git archive --format=zip -o build/source.zip HEAD
+npx web-ext sign --channel=unlisted --source-dir build/firefox --artifacts-dir build/signed --upload-source-code build/source.zip
+```
+
+The command reads your AMO API keys from the `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` environment variables. Create the keys at https://addons.mozilla.org/en-US/developers/addon/api/key/. AMO needs the source code because the extension files are built from TypeScript. The build steps in this section make the same files again.
+
+`package.sh` with no argument makes `standup-timer-chrome-vX.Y.Z.zip` and `standup-timer-firefox-vX.Y.Z.zip`. Run `package.sh chrome` or `package.sh firefox` to make only one of them. The Firefox manifest is `manifest.json` merged with `firefox/manifest.overrides.json`.
 
 ## Usage
 

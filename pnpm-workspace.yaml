@@ -4,3 +4,8 @@ packages:
 onlyBuiltDependencies:
   - electron
   - esbuild
+
+# pnpm 11 and later read allowBuilds instead of onlyBuiltDependencies
+allowBuilds:
+  electron: true
+  esbuild: true
